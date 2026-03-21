@@ -24,9 +24,17 @@ for spine_id, group_df in grouped_data:
 #Ensure the spines are sorted by label for easy indexing
 list.sort(spines, key = lambda Spine: Spine.label)
 #NMDA IntDens. - C1/3
+#AMPA IntDens. - C2/3
 for row in df.itertuples():
     index = int(row.Spine_ID[1:]) - 1
-    spines[index].volume += (row.Area * voxel_depth)
+    if row.Label.split(':')[3][0] == '1': #if the channel is NMDA
+        spines[index].nmda += row.IntDen
+    elif row.Label.split(':')[3][0] == '2': #if the channel is AMPA
+        spines[index].ampa += row.IntDen
+    else: #Calculate volume if GFP, avoids triplication of volume
+        spines[index].volume += (row.Area * voxel_depth)
+    
 
 for s in spines:
+    s.calculateRatio()
     print(s)
