@@ -2,39 +2,39 @@ import pandas as pd
 import spine
 
 file = input("Input File Path: ")
-print(file)
+print(f"Processing: {file}")
 
-#Depth of the slice in microns
 voxel_depth = 0.8901461
 
 df = pd.read_csv(file)
-#extract spine IDs
-df['Spine_ID'] = df['Label'].str.extract(r'(S\d+)')
+# expand=False returns a Series instead of a DataFrame, which is cleaner
+df['Spine_ID'] = df['Label'].str.extract(r'(S\d+)', expand=False)
 
-grouped_data = df.groupby('Spine_ID')
+# Dictionary to hold Spine objects: {"S1": Spine("S1"), "S2": Spine("S2")...}
+spines = {}
 
-spines = []
-
-#Create new spine object for each unique spine in the csv
-for spine_id, group_df in grouped_data:
-    # Create the spine
-    new_spine = spine.Spine(spine_id)
-    spines.append(new_spine)
-
-#Ensure the spines are sorted by label for easy indexing
-list.sort(spines, key = lambda Spine: Spine.label)
-#NMDA IntDens. - C1/3
-#AMPA IntDens. - C2/3
 for row in df.itertuples():
-    index = int(row.Spine_ID[1:]) - 1
-    if row.Label.split(':')[3][0] == '1': #if the channel is NMDA
-        spines[index].nmda += row.IntDen
-    elif row.Label.split(':')[3][0] == '2': #if the channel is AMPA
-        spines[index].ampa += row.IntDen
-    else: #Calculate volume if GFP, avoids triplication of volume
-        spines[index].volume += (row.Area * voxel_depth)
+    spine_id = row.Spine_ID
     
+    # If we haven't seen this spine yet, create it
+    if spine_id not in spines:
+        spines[spine_id] = spine.Spine(spine_id)
+        
+    current_spine = spines[spine_id]
+    
+    # Extract channel identifier once per row
+    channel = row.Label.split(':')[3][0]
+    
+    if channel == '1': # NMDA
+        current_spine.nmda += row.IntDen
+    elif channel == '2': # AMPA
+        current_spine.ampa += row.IntDen
+    else: # Volume
+        current_spine.volume += (row.Area * voxel_depth)
 
-for s in spines:
+# Calculate ratios and print
+# Sorting the dictionary keys logically (e.g., S1, S2, ..., S10) before printing
+for spine_id in sorted(spines.keys(), key=lambda x: int(x[1:])):
+    s = spines[spine_id]
     s.calculateRatio()
     print(s)
