@@ -1,8 +1,13 @@
 import pandas as pd
 import spine
+import os
 
 file = input("Input File Path: ")
 print(f"Processing: {file}")
+
+# Generate an output file name based on the input file
+base_name, ext = os.path.splitext(file)
+output_file = f"{base_name}_processed.csv"
 
 voxel_depth = 0.8901461
 
@@ -32,9 +37,28 @@ for row in df.itertuples():
     else: # Volume
         current_spine.volume += (row.Area * voxel_depth)
 
+# List to hold the processed data for the new CSV
+export_data = []
+
 # Calculate ratios and print
 # Sorting the dictionary keys logically (e.g., S1, S2, ..., S10) before printing
 for spine_id in sorted(spines.keys(), key=lambda x: int(x[1:])):
     s = spines[spine_id]
     s.calculateRatio()
-    print(s)
+    #print(s)
+    
+    # Extract data for the new DataFrame
+    spine_data = {
+        'Spine_ID': spine_id,
+        'Volume': s.volume,
+        'NMDA': s.nmda,
+        'AMPA': s.ampa,
+        'Ratio': s.ratio
+    }
+    
+    export_data.append(spine_data)
+
+# Create a new DataFrame and export it to CSV
+output_df = pd.DataFrame(export_data)
+output_df.to_csv(output_file, index=False)
+print(f"\nSuccessfully exported processed data to: {output_file}")
