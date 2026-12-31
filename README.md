@@ -4,7 +4,7 @@ A Python script that turns raw per-slice, per-channel ImageJ ROI measurements in
 
 ## The problem
 
-ImageJ exports one row per ROI per z-slice per fluorescence channel. For a single dendrite with a dozen spines imaged across dozens of z-slices and 3 channels, that's hundreds of rows that need to be grouped back into "one spine = one set of totals" before any analysis can happen. The manual workflow consumed hours, this script performs the same task in under 10 seconds.
+ImageJ exports one row per ROI per z-slice per fluorescence channel. For a single dendrite with a dozen spines imaged across dozens of z-slices and 3 channels, that's hundreds of rows that need to be grouped back into "one spine = one set of totals" before any analysis can happen. The manual workflow consumed hours; this script performs the same task in under a second.
 
 ## Label format
 
@@ -14,7 +14,7 @@ Each row's `Label` column looks like:
 Composite:S1_2:c:3/3 z:5/45 - GM12FLR GFP 10 -4ug A1 4-2 ug N1 4-2 ug  #1
 ```
 
-- `S1_2` — spine **1**, z-slice **2**. A labelled spine spans multiple z-slices The script sums every slice sharing a spine number into one total for that spine.
+- `S1_2` — spine **1**, slice **2**. A labelled spine spans multiple z-slices The script sums every slice sharing a spine number into one total for that spine.
 - `c:3/3` — channel **3 of 3** for this row. Channel 1 is read as NMDA, channel 2 as AMPA, and channel 3 as the structural fill channel used for volume.
 
 The spine number is extracted by matching the first `S<digits>` pattern anywhere in the label, so **each input CSV should contain a single dendrite/image**. See [Limitations](#limitations) below for why that matters.
