@@ -1,3 +1,5 @@
+from pandas import NA
+
 class Spine:
     def __init__(self, label):
         self.label = label
@@ -16,4 +18,4 @@ class Spine:
         if self.ampa != 0:
             self.ratio = self.nmda / self.ampa
         else:
-            self.ratio = 0.0
+            self.ratio = NA
